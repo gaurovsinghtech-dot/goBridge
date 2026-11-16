@@ -8,6 +8,7 @@ use App\Modules\Shared\Models\Segment;
 use App\Services\StorageManager;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class ContactService
 {
@@ -52,7 +53,38 @@ class ContactService
             $contact->restore();
         }
 
+        if ($contact->wasRecentlyCreated && ($data['source'] ?? null) === 'whatsapp_inbound') {
+            $this->applyWhatsappInboundNewContactDefaults($workspaceId, $contact);
+        }
+
         return $contact;
+    }
+
+    /**
+     * Brand-new contacts created from an inbound WhatsApp message are placed in the
+     * workspace's "New" segment and tagged "WhatsApp Direct Inquiry", so sales can
+     * triage first-touch WhatsApp inquiries separately from known contacts.
+     * Non-fatal: a failure here must never break contact upsert or message processing.
+     */
+    private function applyWhatsappInboundNewContactDefaults(int $workspaceId, Contact $contact): void
+    {
+        try {
+            $segment = Segment::firstOrCreate(
+                ['workspace_id' => $workspaceId, 'name' => 'New', 'type' => 'static'],
+                ['rules_json' => []]
+            );
+            $contact->segments()->syncWithoutDetaching([$segment->id]);
+            $segment->update(['contact_count' => $segment->contacts()->count()]);
+
+            $tag = ContactTag::firstOrCreate(['workspace_id' => $workspaceId, 'name' => 'WhatsApp Direct Inquiry']);
+            $contact->tags()->syncWithoutDetaching([$tag->id]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to apply WhatsApp inbound new-contact segment/tag', [
+                'workspace_id' => $workspaceId,
+                'contact_id' => $contact->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
