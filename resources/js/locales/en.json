@@ -2532,6 +2532,7 @@
         "head_title": "Pricing — Simple, Transparent Plans",
         "no_plans_yet": "No plans available yet.",
         "money_back": "All paid plans include a 14-day money-back guarantee. No questions asked.",
+        "trial_days": "{{days}}-day free trial",
         "pricing_faq": "Pricing FAQ",
         "ready_to_start": "Ready to get started?",
         "ready_to_start_desc": "No credit card required. Free plan available.",
@@ -4270,7 +4271,7 @@
         "create_workspace": "Create workspace"
     },
     "contact_page": {
-        "title": "Contact Us",
+        "title": "Contact",
         "badge": "Get in touch",
         "subtitle": "Have a question, need a demo, or want to talk pricing? Send us a message and our team will get back to you within one business day.",
         "subject": "Subject",
@@ -4380,8 +4381,7 @@
         "values_title": "Values Title"
     },
     "integrations_page": {
-        "cta_title": "Cta Title",
-        "cta_subtitle": "Cta Subtitle"
+        "cta_subtitle": "Start your 7-day free trial and connect your favorite tools in minutes."
     },
     "install": {
         "run": "Run"

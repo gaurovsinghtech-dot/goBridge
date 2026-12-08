@@ -109,14 +109,14 @@ export default function Pricing({ landing = {}, plans = [], canRegister }) {
                                         </div>
                                         <div className="mt-6 mb-6">
                                             <span className="text-4xl font-bold text-[#171717]">
-                                                {price === 0 ? t('welcome.free') : `$${parseFloat(price).toFixed(0)}`}
+                                                {price === 0 ? t('welcome.free') : `₹${parseFloat(price).toFixed(0)}`}
                                             </span>
                                             {price > 0 && (
                                                 <span className="text-sm ml-1 text-[#737373]">{yearly ? t('welcome.per_year') : t('welcome.per_month')}</span>
                                             )}
                                             {plan.trial_days > 0 && (
                                                 <p className="text-xs mt-1 text-[#737373]">
-                                                    {t('pricing.trial_days', { days: plan.trial_days })}
+                                                    {t('pricing.trial_days', { days: plan.trial_days, defaultValue: '{{days}}-day free trial' })}
                                                 </p>
                                             )}
                                         </div>

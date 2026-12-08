@@ -70,11 +70,8 @@ export default function Integrations({ canRegister, landing = {} }) {
             {/* CTA */}
             <section className="py-20 bg-[#FAFAF9] border-t border-[#E5E5E5]">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                    <h2 className="text-3xl font-bold text-[#171717] tracking-tight">
-                        {t('integrations_page.cta_title', { defaultValue: 'Need a custom integration?' })}
-                    </h2>
-                    <p className="mt-4 text-lg text-[#737373] leading-relaxed">
-                        {t('integrations_page.cta_subtitle', { defaultValue: `Use our REST API and webhooks to connect ${appName} to anything, or talk to our team.` })}
+                    <p className="text-lg font-medium text-[#171717] max-w-xl mx-auto leading-relaxed">
+                        {t('integrations_page.cta_subtitle', { defaultValue: `Start your 7-day free trial and connect ${appName} with your favorite tools in minutes.` })}
                     </p>
                     <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                         {canRegister && (

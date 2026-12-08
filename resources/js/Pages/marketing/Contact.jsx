@@ -22,7 +22,7 @@ export default function Contact({ landing = {} }) {
     const { t } = useTranslation();
     const { flash } = usePage().props;
     const { appName } = useBranding();
-    const contactEmail = landing['landing.contact_email'] || `support@${appName.toLowerCase().replace(/\s+/g, '')}.com`;
+    const contactEmail = landing['landing.contact_email'] || 'support@growbridge.co.in';
 
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm({
         name: '',
@@ -59,8 +59,7 @@ export default function Contact({ landing = {} }) {
     return (
         <LandingLayout>
             <SeoHead
-                title={`${t('contact_page.title', { defaultValue: 'Contact Us' })} — ${appName}`}
-                description={t('contact_page.subtitle')}
+                title={`${t('contact_page.title', { defaultValue: 'Contact' })} — ${appName}`}
             />
 
             {/* Hero */}
@@ -70,11 +69,8 @@ export default function Contact({ landing = {} }) {
                         <Badge text={t('contact_page.badge', { defaultValue: 'Get in touch' })} />
                     </div>
                     <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#171717] max-w-3xl mx-auto leading-tight">
-                        {t('contact_page.title', { defaultValue: 'Contact Us' })}
+                        {t('contact_page.title', { defaultValue: 'Contact' })}
                     </h1>
-                    <p className="mt-6 text-lg text-[#737373] max-w-2xl mx-auto leading-relaxed">
-                        {t('contact_page.subtitle')}
-                    </p>
                 </div>
             </section>
 
