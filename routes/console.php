@@ -11,7 +11,9 @@ use App\Services\WebhookIdempotencyService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Schema;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -134,4 +136,25 @@ Schedule::command('storage:prune-orphans --days=7')
     ->name('weekly-storage-prune')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Prune expired rows from the database cache & lock tables (daily at 03:30)
+Schedule::call(function () {
+    if (config('cache.default') !== 'database') {
+        return;
+    }
+
+    $now = now()->timestamp;
+    $cacheTable = config('cache.stores.database.table', 'cache');
+    $lockTable = config('cache.stores.database.lock_table', 'cache_locks');
+
+    if (Schema::hasTable($cacheTable)) {
+        while (DB::table($cacheTable)->where('expiration', '<', $now)->limit(5000)->delete() > 0) {
+            // Delete in batches to avoid long table locks
+        }
+    }
+
+    if (Schema::hasTable($lockTable)) {
+        DB::table($lockTable)->where('expiration', '<', $now)->delete();
+    }
+})->dailyAt('03:30')->name('prune-expired-database-cache')->withoutOverlapping();
 
