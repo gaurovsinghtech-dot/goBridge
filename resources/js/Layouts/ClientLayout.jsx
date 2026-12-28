@@ -133,24 +133,24 @@ export function ClientLayoutFooter() {
     if (!user) return null;
 
     return (
-        <div ref={menuRef} className="relative border-t border-neutral-200 dark:border-neutral-800 pt-3">
+        <div ref={menuRef} className="relative">
             <button
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
-                className="flex w-full items-center gap-3 px-2.5 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700/60 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                className="group flex w-full items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/[0.06] transition-colors duration-150"
             >
-                <div className="flex-shrink-0 h-9 w-9 rounded-full bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400 border border-brand-200 dark:border-brand-800 flex items-center justify-center text-xs font-bold shadow-inner">
+                <div className="flex-shrink-0 h-8 w-8 rounded-full bg-brand-500/15 text-brand-700 dark:bg-brand-400/20 dark:text-brand-300 ring-1 ring-brand-500/25 dark:ring-brand-400/30 flex items-center justify-center text-xs font-semibold">
                     {initials}
                 </div>
                 <div className="min-w-0 flex-1 text-left">
-                    <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">{user.name || 'User'}</p>
-                    <p className="text-[10px] font-medium text-brand-600 dark:text-brand-400 capitalize truncate">{user.client_role || 'Admin'}</p>
+                    <p className="text-[13px] font-medium text-neutral-900 dark:text-neutral-100 truncate leading-tight">{user.name || 'User'}</p>
+                    <p className="text-[11px] font-normal text-neutral-500 dark:text-neutral-400 capitalize truncate leading-tight mt-0.5">{user.client_role || 'Admin'}</p>
                 </div>
-                <ChevronDown className={`h-3.5 w-3.5 text-neutral-400 shrink-0 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-600 dark:group-hover:text-neutral-300 shrink-0 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {menuOpen && (
-                <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-lg overflow-hidden">
+                <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-neutral-200/80 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden z-50">
                     <div className="px-3.5 py-2.5 border-b border-neutral-100 dark:border-neutral-800">
                         <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate">{user.name}</p>
                         <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">{user.email}</p>

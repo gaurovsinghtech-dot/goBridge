@@ -5,6 +5,7 @@ import {
     Workflow, PhoneCall, BarChart3, Sliders, Settings,
     Share2, FileText, BookOpen, FlaskConical, Mic, Zap, Headset, ListTodo, Lock, CreditCard,
     Sparkles, PhoneForwarded, Radio, Wallet,
+    Mail, UserCheck, CircleDot, CheckCircle2, Kanban, Layers, Filter,
 } from 'lucide-react';
 
 const iconClass = 'h-4 w-4';
@@ -47,6 +48,7 @@ export function enrichInboxNavGroups(groups, { filters, counts, channel } = {}) 
                 ...item,
                 ...(hasFilters ? { active: () => item.folder === activeFolder && !activeChannel } : {}),
                 badge: counts?.[item.countKey] > 0 ? counts[item.countKey] : null,
+                badgeVariant: item.folder === 'unread' ? 'accent' : 'default',
             })),
         };
     });
@@ -87,11 +89,11 @@ export default function useClientNav() {
     // t()) stays unaffected.
     const inboxItems = [
         { label: 'All Conversations', href: safeRoute('client.inbox.index'), activePattern: 'client.inbox.index', folder: null, countKey: 'all', icon: <Inbox className={iconClass} /> },
-        { label: 'Unread', href: `${safeRoute('client.inbox.index')}?folder=unread`, folder: 'unread', countKey: 'unread' },
-        { label: 'Assigned to Me', href: `${safeRoute('client.inbox.index')}?folder=mine`, folder: 'mine', countKey: 'mine' },
-        { label: 'AI Conversations', href: `${safeRoute('client.inbox.index')}?folder=ai`, folder: 'ai', countKey: 'ai' },
-        { label: 'Open', href: `${safeRoute('client.inbox.index')}?folder=open`, folder: 'open', countKey: 'open' },
-        { label: 'Closed', href: `${safeRoute('client.inbox.index')}?folder=closed`, folder: 'closed', countKey: 'closed' },
+        { label: 'Unread', href: `${safeRoute('client.inbox.index')}?folder=unread`, folder: 'unread', countKey: 'unread', icon: <Mail className={iconClass} /> },
+        { label: 'Assigned to Me', href: `${safeRoute('client.inbox.index')}?folder=mine`, folder: 'mine', countKey: 'mine', icon: <UserCheck className={iconClass} /> },
+        { label: 'AI Conversations', href: `${safeRoute('client.inbox.index')}?folder=ai`, folder: 'ai', countKey: 'ai', icon: <Bot className={iconClass} /> },
+        { label: 'Open', href: `${safeRoute('client.inbox.index')}?folder=open`, folder: 'open', countKey: 'open', icon: <CircleDot className={iconClass} /> },
+        { label: 'Closed', href: `${safeRoute('client.inbox.index')}?folder=closed`, folder: 'closed', countKey: 'closed', icon: <CheckCircle2 className={iconClass} /> },
     ];
 
     // Hardcoded rather than translated — same reason as inboxItems above: a
@@ -99,9 +101,9 @@ export default function useClientNav() {
     // into generic "Contacts X" labels.
     const contactsItems = [
         { label: 'All Contacts', href: safeRoute('client.contacts.index'), icon: <Users className={iconClass} />, activePattern: 'client.contacts.*', dataTour: 'nav-contacts' },
-        { label: 'Pipeline Board', href: safeRoute('client.crm.dashboard'), activePattern: 'client.crm.dashboard' },
-        { label: 'Pipeline Stages', href: safeRoute('client.crm.pipelines.index'), activePattern: 'client.crm.pipelines.*' },
-        { label: 'Segments', href: safeRoute('client.segments.index'), activePattern: 'client.segments.*' },
+        { label: 'Pipeline Board', href: safeRoute('client.crm.dashboard'), icon: <Kanban className={iconClass} />, activePattern: 'client.crm.dashboard' },
+        { label: 'Pipeline Stages', href: safeRoute('client.crm.pipelines.index'), icon: <Layers className={iconClass} />, activePattern: 'client.crm.pipelines.*' },
+        { label: 'Segments', href: safeRoute('client.segments.index'), icon: <Filter className={iconClass} />, activePattern: 'client.segments.*' },
     ];
 
     const aiItems = [
