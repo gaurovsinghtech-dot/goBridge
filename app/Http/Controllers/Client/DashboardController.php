@@ -14,6 +14,7 @@ use App\Services\AnalyticsService;
 use App\Services\OnboardingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,6 +78,54 @@ class DashboardController extends Controller
         $recentActivity = [];
 
         if ($wsId) {
+            $cacheKey = "dashboard:{$wsId}:{$range}:".$to->format('Y-m-d-H');
+
+            [
+                'stats' => $stats,
+                'messagesByChannel' => $messagesByChannel,
+                'topChannels' => $topChannels,
+                'recentActivity' => $recentActivity,
+                'aiAgentStatus' => $aiAgentStatus,
+                'automationOverview' => $automationOverview,
+                'charts' => $charts,
+                'tables' => $tables,
+            ] = Cache::remember($cacheKey, now()->addMinutes(5), fn () => $this->buildWorkspaceAnalytics(
+                $wsId, $from, $to, $prevFrom, $prevTo, $analytics
+            ));
+        }
+
+        return Inertia::render('client/Dashboard', [
+            'range' => $range,
+            'hasWorkspace' => (bool) $wsId,
+            'currentPlan' => $currentPlan,
+            'renewsAt' => $renewsAt,
+            'managedByAdmin' => $managedByAdmin,
+            'usage' => [
+                'team_members_count' => $teamMembersCount,
+                'team_members_limit' => $teamMembersLimit,
+            ],
+            'isClientAdministrator' => $user->isClientAdministrator(),
+            'workspacesCount' => $workspacesCount,
+            'onboardingProgress' => $onboardingProgress,
+            'onboardingPercent' => $onboardingProgress['percent'],
+            'stats' => $stats,
+            'charts' => $charts,
+            'tables' => $tables,
+            'messagesByChannel' => $messagesByChannel,
+            'topChannels' => $topChannels,
+            'recentActivity' => $recentActivity,
+            'aiAgentStatus' => $aiAgentStatus,
+            'automationOverview' => $automationOverview,
+            'first_run' => $user->created_at->gt(now()->subMinutes(5)),
+        ]);
+    }
+
+    /**
+     * Build the heavy analytics payload for a workspace. Cached by the caller
+     * since this runs ~15 aggregate queries across messages/conversations/campaigns/automations.
+     */
+    private function buildWorkspaceAnalytics(int $wsId, Carbon $from, Carbon $to, Carbon $prevFrom, Carbon $prevTo, AnalyticsService $analytics): array
+    {
             // ── 6 Headline KPIs ──────────────────────────────────────────
             $contactsTotal = Contact::where('workspace_id', $wsId)->count();
             $contactsNew = Contact::where('workspace_id', $wsId)->whereBetween('created_at', [$from, $to])->count();
@@ -123,16 +172,19 @@ class DashboardController extends Controller
                 ['name' => 'Email', 'key' => 'email', 'color' => '#8b5cf6'],
             ];
 
+            $countsByChannel = Message::query()
+                ->join('conversations', 'conversations.id', '=', 'messages.conversation_id')
+                ->join('channel_accounts', 'channel_accounts.id', '=', 'conversations.channel_account_id')
+                ->where('conversations.workspace_id', $wsId)
+                ->whereBetween('messages.created_at', [$from, $to])
+                ->selectRaw('channel_accounts.channel as channel, COUNT(*) as total')
+                ->groupBy('channel_accounts.channel')
+                ->pluck('total', 'channel');
+
             $totalChannelMessages = 0;
             $channelData = [];
             foreach ($rawChannels as $c) {
-                $count = Message::query()
-                    ->join('conversations', 'conversations.id', '=', 'messages.conversation_id')
-                    ->join('channel_accounts', 'channel_accounts.id', '=', 'conversations.channel_account_id')
-                    ->where('conversations.workspace_id', $wsId)
-                    ->where('channel_accounts.channel', $c['key'])
-                    ->whereBetween('messages.created_at', [$from, $to])
-                    ->count();
+                $count = (int) ($countsByChannel[$c['key']] ?? 0);
 
                 $channelData[] = [
                     'name' => $c['name'],
@@ -231,32 +283,17 @@ class DashboardController extends Controller
                 'recent_conversations' => $analytics->recentConversations($wsId, 6),
                 'recent_campaigns' => $analytics->recentCampaigns($wsId, 6),
             ];
-        }
 
-        return Inertia::render('client/Dashboard', [
-            'range' => $range,
-            'hasWorkspace' => (bool) $wsId,
-            'currentPlan' => $currentPlan,
-            'renewsAt' => $renewsAt,
-            'managedByAdmin' => $managedByAdmin,
-            'usage' => [
-                'team_members_count' => $teamMembersCount,
-                'team_members_limit' => $teamMembersLimit,
-            ],
-            'isClientAdministrator' => $user->isClientAdministrator(),
-            'workspacesCount' => $workspacesCount,
-            'onboardingProgress' => $onboardingProgress,
-            'onboardingPercent' => $onboardingProgress['percent'],
+        return [
             'stats' => $stats,
-            'charts' => $charts,
-            'tables' => $tables,
             'messagesByChannel' => $messagesByChannel,
             'topChannels' => $topChannels,
             'recentActivity' => $recentActivity,
             'aiAgentStatus' => $aiAgentStatus,
             'automationOverview' => $automationOverview,
-            'first_run' => $user->created_at->gt(now()->subMinutes(5)),
-        ]);
+            'charts' => $charts,
+            'tables' => $tables,
+        ];
     }
 
     /**

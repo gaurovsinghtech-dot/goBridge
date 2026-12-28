@@ -49,9 +49,7 @@ class CampaignService
             ->paginate($perPage)
             ->withQueryString();
 
-        foreach ($paginator->items() as $campaign) {
-            $campaign->updateTotals();
-        }
+        $this->attachBatchedTotals($paginator->items());
 
         return $paginator;
     }
@@ -71,8 +69,9 @@ class CampaignService
         $totalReplied = 0;
         $totalFailed = 0;
 
+        $this->attachBatchedTotals($campaigns->all());
+
         foreach ($campaigns as $camp) {
-            $camp->updateTotals();
             $totals = $camp->totals_json ?? [];
             $totalRecipients += (int) ($totals['total'] ?? 0);
             $totalSent += (int) ($totals['sent'] ?? 0);
@@ -98,6 +97,69 @@ class CampaignService
             'reply_rate_pct' => $replyRate,
             'read_rate_pct' => $readRate,
         ];
+    }
+
+    /**
+     * Compute recipient totals for a batch of campaigns in 2 queries instead of
+     * recomputing + writing per campaign (which was N*5 queries and N writes on
+     * every read). Sets `totals_json` in memory only; it is not persisted here —
+     * persistence happens via Campaign::updateTotals() at the points where a
+     * campaign's delivery status actually changes (jobs/webhooks).
+     *
+     * @param  Campaign[]  $campaigns
+     */
+    private function attachBatchedTotals(array $campaigns): void
+    {
+        if (empty($campaigns)) {
+            return;
+        }
+
+        $ids = array_map(fn (Campaign $c) => $c->id, $campaigns);
+
+        $hasClicked = Schema::hasColumn('campaign_recipients', 'clicked_at');
+        $hasReplied = Schema::hasColumn('campaign_recipients', 'replied_at');
+        $hasUnsubscribed = Schema::hasColumn('campaign_recipients', 'opted_out_at');
+        $hasRepliedCountColumn = Schema::hasColumn('campaigns', 'replied_count');
+
+        $statusCounts = CampaignRecipient::whereIn('campaign_id', $ids)
+            ->selectRaw('campaign_id, status, COUNT(*) as cnt')
+            ->groupBy('campaign_id', 'status')
+            ->get()
+            ->groupBy('campaign_id');
+
+        $extraSelect = array_filter([
+            $hasClicked ? 'SUM(CASE WHEN clicked_at IS NOT NULL THEN 1 ELSE 0 END) as clicked' : null,
+            $hasReplied ? 'SUM(CASE WHEN replied_at IS NOT NULL THEN 1 ELSE 0 END) as replied' : null,
+            $hasUnsubscribed ? 'SUM(CASE WHEN opted_out_at IS NOT NULL THEN 1 ELSE 0 END) as unsubscribed' : null,
+        ]);
+
+        $extras = empty($extraSelect) ? collect() : CampaignRecipient::whereIn('campaign_id', $ids)
+            ->selectRaw('campaign_id, '.implode(', ', $extraSelect))
+            ->groupBy('campaign_id')
+            ->get()
+            ->keyBy('campaign_id');
+
+        foreach ($campaigns as $campaign) {
+            $counts = ($statusCounts[$campaign->id] ?? collect())->pluck('cnt', 'status')->toArray();
+            $extra = $extras[$campaign->id] ?? null;
+            $replied = $hasReplied ? (int) ($extra->replied ?? 0) : 0;
+
+            $campaign->setAttribute('totals_json', [
+                'total' => array_sum($counts),
+                'queued' => (int) ($counts['queued'] ?? 0),
+                'sent' => (int) ($counts['sent'] ?? 0),
+                'delivered' => (int) ($counts['delivered'] ?? 0),
+                'read' => (int) ($counts['read'] ?? 0),
+                'replied' => $replied,
+                'failed' => (int) ($counts['failed'] ?? 0),
+                'clicked' => $hasClicked ? (int) ($extra->clicked ?? 0) : 0,
+                'unsubscribed' => $hasUnsubscribed ? (int) ($extra->unsubscribed ?? 0) : 0,
+            ]);
+
+            if ($hasRepliedCountColumn) {
+                $campaign->setAttribute('replied_count', $replied);
+            }
+        }
     }
 
     /**
