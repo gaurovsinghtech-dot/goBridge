@@ -4,7 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/context/ThemeContext';
 import { useLocale } from '@/hooks/useLocale';
 import { useBranding } from '@/hooks/useBranding';
+import SnowfallEffect from '@/Components/SnowfallEffect';
 import { ChevronDown, MessageSquare, Bot, PhoneCall, ArrowRight } from 'lucide-react';
+
+function isWinterSeason() {
+    const month = new Date().getMonth(); // 0 = Jan, 11 = Dec
+    const day = new Date().getDate();
+    return month === 11 || (month === 0 && day <= 10);
+}
 
 function SunIcon({ className }) {
     return (
@@ -160,6 +167,7 @@ export default function LandingLayout({ children }) {
 
     return (
         <div className="min-h-screen bg-[#FFFDF5] text-[#1A1A1A] flex flex-col w-full max-w-full overflow-x-hidden font-sans selection:bg-[#E8D44D] selection:text-[#1A1A1A] cursor-none">
+            {isWinterSeason() && <SnowfallEffect />}
             {/* Custom Cursor */}
             <div
                 ref={dotRef}
