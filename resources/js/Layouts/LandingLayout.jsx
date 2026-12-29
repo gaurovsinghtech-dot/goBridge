@@ -7,12 +7,6 @@ import { useBranding } from '@/hooks/useBranding';
 import SnowfallEffect from '@/Components/SnowfallEffect';
 import { ChevronDown, MessageSquare, Bot, PhoneCall, ArrowRight } from 'lucide-react';
 
-function isWinterSeason() {
-    const month = new Date().getMonth(); // 0 = Jan, 11 = Dec
-    const day = new Date().getDate();
-    return month === 11 || (month === 0 && day <= 10);
-}
-
 function SunIcon({ className }) {
     return (
         <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -68,6 +62,7 @@ export default function LandingLayout({ children }) {
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [isSigningOut, setIsSigningOut] = useState(false);
     const landing = page.props.landing ?? {};
+    const winterThemeEnabled = (landing['landing.winter_theme_enabled'] ?? '1') === '1';
 
     const signinLabel = landing['landing.signin_label'] || 'Log in';
     const signinHref = landing['landing.signin_link_type'] === 'static' && landing['landing.signin_link_url']
@@ -167,7 +162,7 @@ export default function LandingLayout({ children }) {
 
     return (
         <div className="min-h-screen bg-[#FFFDF5] text-[#1A1A1A] flex flex-col w-full max-w-full overflow-x-hidden font-sans selection:bg-[#E8D44D] selection:text-[#1A1A1A] cursor-none">
-            {isWinterSeason() && <SnowfallEffect />}
+            {winterThemeEnabled && <SnowfallEffect />}
             {/* Custom Cursor */}
             <div
                 ref={dotRef}

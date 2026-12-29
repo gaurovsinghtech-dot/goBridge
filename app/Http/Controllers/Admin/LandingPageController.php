@@ -28,6 +28,9 @@ class LandingPageController extends Controller
             // Master switch — when '0', public marketing pages redirect to login
             'landing.page_enabled' => '1',
 
+            // Decorative winter snowfall effect on the public marketing pages.
+            'landing.winter_theme_enabled' => '1',
+
             // ── Navbar ──────────────────────────────────────────────
             'landing.signin_label'         => 'Sign In',
             'landing.signin_link_type'     => 'dynamic',

@@ -3,7 +3,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import { Button, Card, Tabs } from '@/Components/ui';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { Upload, X, Image, Globe, Palette, Settings2, Code2, Flame } from 'lucide-react';
+import { Upload, X, Image, Globe, Palette, Settings2, Code2, Flame, Snowflake } from 'lucide-react';
 
 // ─── Appearance controls ──────────────────────────────────────────────────────
 
@@ -149,6 +149,7 @@ function GeneralTab({ general, fonts, flash }) {
         primary_color:   general?.primary_color   ?? '#467235',
         secondary_color: general?.secondary_color ?? '#283f24',
         font_family:     general?.font_family     ?? 'space-grotesk',
+        winter_theme_enabled: general?.winter_theme_enabled ?? true,
     });
 
     const fontEntries = Object.entries(fonts ?? {});
@@ -279,6 +280,35 @@ function GeneralTab({ general, fonts, flash }) {
                             fontSlug={data.font_family}
                             fontName={fonts?.[data.font_family]}
                         />
+
+                        <div className="flex items-center justify-between rounded-soft border border-neutral-200 dark:border-neutral-700 px-4 py-3">
+                            <div className="flex items-start gap-3">
+                                <Snowflake className="h-5 w-5 mt-0.5 text-sky-500" />
+                                <div>
+                                    <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                        {t('settings.winter_theme') || 'Winter snowfall effect'}
+                                    </p>
+                                    <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-0.5">
+                                        {t('settings.winter_theme_desc') || 'Decorative falling-snow animation on the public marketing pages.'}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={data.winter_theme_enabled}
+                                onClick={() => setData('winter_theme_enabled', !data.winter_theme_enabled)}
+                                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
+                                    data.winter_theme_enabled ? 'bg-brand-500' : 'bg-neutral-300 dark:bg-neutral-600'
+                                }`}
+                            >
+                                <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                                        data.winter_theme_enabled ? 'translate-x-6' : 'translate-x-1'
+                                    }`}
+                                />
+                            </button>
+                        </div>
 
                         <div className="flex justify-end pt-2">
                             <Button type="submit" variant="primary" disabled={processing}>

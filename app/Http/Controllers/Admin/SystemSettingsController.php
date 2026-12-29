@@ -35,9 +35,14 @@ class SystemSettingsController extends Controller
         $general['logo_url']    = $logoPath    ? Storage::disk($logoDisk)->url($logoPath)       : null;
         $general['favicon_url'] = $faviconPath ? Storage::disk($faviconDisk)->url($faviconPath) : null;
 
+        // Decorative winter snowfall effect on the public marketing pages. Stored
+        // under the `landing.*` key (shared with LandingPageController) so there is
+        // a single source of truth, surfaced here as a plain toggle for convenience.
+        $general['winter_theme_enabled'] = SystemSetting::get('landing.winter_theme_enabled', '1') === '1';
+
         $advanced = SystemSetting::orderBy('group')
             ->orderBy('key')
-            ->whereNotIn('key', array_merge($generalKeys, ['app_logo_path', 'app_favicon_path']))
+            ->whereNotIn('key', array_merge($generalKeys, ['app_logo_path', 'app_favicon_path', 'landing.winter_theme_enabled']))
             ->get()
             ->map(fn ($s) => [
                 'id'        => $s->id,
@@ -84,10 +89,18 @@ class SystemSettingsController extends Controller
             // Whitelist: the slug reaches a fonts.bunny.net URL and the mapped family
             // name reaches a CSS declaration in app.blade.php.
             'font_family'     => ['nullable', 'string', Rule::in(array_keys(config('saas.branding.fonts', [])))],
+            'winter_theme_enabled' => ['nullable', 'boolean'],
         ]);
+
+        $winterThemeEnabled = $validated['winter_theme_enabled'] ?? null;
+        unset($validated['winter_theme_enabled']);
 
         foreach ($validated as $key => $value) {
             SystemSetting::set($key, $value, false, 'general');
+        }
+
+        if ($winterThemeEnabled !== null) {
+            SystemSetting::set('landing.winter_theme_enabled', $winterThemeEnabled ? '1' : '0', false, 'landing');
         }
 
         return back()->with('success', __('General settings saved.'));
