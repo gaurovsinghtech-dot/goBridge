@@ -1,1 +1,0 @@
-import{j as o}from"./vendor-framework-DVqhvPJ_.js";import t from"./Wizard-BifExrSj.js";import"./vendor-i18n-D-G9S8Xi.js";import"./Tabs-DeJP2LVx.js";import"./Input-vxUwy7SH.js";import"./Modal-D_425Ddr.js";import"./TimezonePicker-CR171Ynl.js";import"./app-avwf5PDt.js";import"./vendor-realtime-BqEE7SXA.js";function u(r){return o.jsx(t,{...r})}export{u as default};
