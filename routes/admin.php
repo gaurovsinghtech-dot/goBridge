@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CronSetupController;
 use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmailSystemController;
+use App\Http\Controllers\Admin\LandingPageController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Modules\Integrations\Http\Controllers\IntegrationConfigController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -129,6 +130,7 @@ Route::post('/app-management/android/upload', [\App\Http\Controllers\Admin\Andro
 // Settings
 Route::get('/settings', [SystemSettingsController::class, 'index'])->name('settings.index')->middleware('permission:view_settings');
 Route::match(['put', 'post'], '/settings', [SystemSettingsController::class, 'update'])->name('settings.update')->middleware('permission:manage_settings');
+Route::get('/settings/landing-page', [LandingPageController::class, 'index'])->name('landing-page.index')->middleware('permission:view_settings');
 Route::match(['put', 'post'], '/settings/landing-page', [SystemSettingsController::class, 'updateLandingPage'])->name('landing-page.update')->middleware('permission:manage_settings');
 Route::match(['put', 'post'], '/settings/general', [SystemSettingsController::class, 'updateGeneral'])->name('settings.general.update')->middleware('permission:manage_settings');
 Route::post('/settings/logo', [SystemSettingsController::class, 'uploadLogo'])->name('settings.logo.upload')->middleware('permission:manage_settings');

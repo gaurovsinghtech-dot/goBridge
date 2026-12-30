@@ -34,6 +34,7 @@ import {
     CheckCheck,
     Search,
     ShieldCheck,
+    Layout,
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -324,7 +325,20 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
                         {!sidebarCollapsed && <span>Android App</span>}
                     </Link>
 
-                    {/* 12. System Settings */}
+                    {/* 12. Site Content (landing page) */}
+                    <Link
+                        href={safeRoute('admin.landing-page.index', '/admin/settings/landing-page')}
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                            route().current('admin.landing-page.*')
+                                ? 'bg-emerald-600 text-white shadow-md'
+                                : 'text-neutral-300 hover:text-white hover:bg-white/5'
+                        }`}
+                    >
+                        <Layout className="h-4 w-4 shrink-0" />
+                        {!sidebarCollapsed && <span>Site Content</span>}
+                    </Link>
+
+                    {/* 13. System Settings */}
                     <Link
                         href={safeRoute('admin.settings.index', '/admin/settings')}
                         className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${

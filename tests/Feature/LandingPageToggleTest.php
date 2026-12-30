@@ -31,6 +31,16 @@ class LandingPageToggleTest extends TestCase
         }
     }
 
+    public function test_admin_can_view_landing_page_content_editor(): void
+    {
+        $this->actingAs($this->createSuperAdmin(), 'admin')
+            ->get(route('admin.landing-page.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/LandingPage/Index')
+                ->has('settings'));
+    }
+
     public function test_admin_can_disable_landing_page(): void
     {
         $this->actingAs($this->createSuperAdmin(), 'admin')
